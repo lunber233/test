@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非遗地图交互信息平台</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <header class="header">
+        <div class="header-inner">
+            <h1 class="header-title">非遗地图交互信息平台</h1>
+            <p class="header-subtitle">探索中国非物质文化遗产的时空分布</p>
+        </div>
+    </header>
+    
+    <!-- 主布局 -->
+    <div class="main-layout">
+        <!-- 左侧地图区域 -->
+        <div class="map-section">
+            <div id="map-container"></div>
+            
+            <!-- 返回按钮（市级视图时显示） -->
+            <button id="back-btn" class="back-btn hidden">
+                <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                返回全国
+            </button>
+            
+            <!-- 当前视图标签 -->
+            <div id="view-label" class="view-label">全国视图</div>
+        </div>
+        
+        <!-- 面板切换按钮 -->
+        <button id="panel-toggle" class="panel-toggle" title="展开/收起筛选面板">
+            <svg id="panel-toggle-icon" class="panel-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        
+        <!-- 右侧面板 -->
+        <aside id="side-panel" class="side-panel">
+            <!-- 筛选标题 -->
+            <div class="panel-header">
+                <h2 class="panel-title">非遗筛选</h2>
+                <div class="panel-divider"></div>
+            </div>
+            
+            <!-- 非遗类别筛选 -->
+            <div class="filter-section">
+                <h3 class="filter-label">非遗类别</h3>
+                <div class="category-grid" id="category-filter">
+                    <label class="category-item">
+                        <input type="checkbox" value="传统戏剧" class="category-checkbox">
+                        <span class="category-name">传统戏剧</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="传统音乐" class="category-checkbox">
+                        <span class="category-name">传统音乐</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="传统舞蹈" class="category-checkbox">
+                        <span class="category-name">传统舞蹈</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="传统美术" class="category-checkbox">
+                        <span class="category-name">传统美术</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="传统技艺" class="category-checkbox">
+                        <span class="category-name">传统技艺</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="民俗" class="category-checkbox">
+                        <span class="category-name">民俗</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="传统医药" class="category-checkbox">
+                        <span class="category-name">传统医药</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="曲艺" class="category-checkbox">
+                        <span class="category-name">曲艺</span>
+                    </label>
+                    <label class="category-item">
+                        <input type="checkbox" value="杂技" class="category-checkbox">
+                        <span class="category-name">杂技</span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 搜索框 -->
+            <div class="filter-section">
+                <h3 class="filter-label">关键词搜索</h3>
+                <div class="search-box">
+                    <input type="text" id="search-input" class="search-input" placeholder="输入非遗名称或关键词...">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- 重置按钮 -->
+            <button id="reset-btn" class="reset-btn">
+                <svg class="reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+                重置筛选
+            </button>
+            
+            <!-- 统计 -->
+            <div class="stats-bar">
+                <span class="stats-text">共 <span id="result-count" class="stats-number">0</span> 项非遗</span>
+            </div>
+            
+            <!-- 详情列表区域 -->
+            <div class="detail-section" id="detail-section">
+                <h3 class="detail-title" id="detail-title">点击地图查看详情</h3>
+                <div class="detail-list" id="detail-list">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- 加载动画 -->
+    <div id="loading" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">正在加载地图数据...</p>
+        </div>
+    </div>
+    
+    <!-- 提示消息 -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- 右键菜单 -->
+    <div id="context-menu" class="context-menu">
+        <div class="context-menu-header">
+            <span id="context-menu-title" class="context-menu-title"></span>
+            <span id="context-menu-count" class="context-menu-count"></span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div id="context-menu-list" class="context-menu-list">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/map-loader.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
